@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card shadow">
+    <div class="card-body">
+        <h4>Upload Your Resume</h4>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+                <input type="file" name="resume" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Find Matching Jobs</button>
+        </form>
+    </div>
+</div>
+
+<!-- Extracted Skills -->
+{% if skills %}
+<hr>
+<div class="card shadow-sm mt-3">
+    <div class="card-body">
+        <h4>Extracted Skills</h4>
+        <ul class="list-group">
+            {% for skill in skills %}
+                <li class="list-group-item">{{ skill }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<!-- Matching Jobs -->
+{% if results %}
+<hr>
+<h4 class="mt-4">Top Matching Jobs</h4>
+<div class="row">
+{% for job in results %}
+    <div class="col-md-4">
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <h5>{{ job.title }}</h5>
+                <p class="text-success fw-bold">{{ job.similarity }}% Match</p>
+                <div class="progress mb-2">
+                    <div class="progress-bar bg-success" style="width: {{ job.similarity }}%"></div>
+                </div>
+                <p><strong>Matched Skills:</strong>
+                    {% for skill in job.matched_skills %}
+                        <span class="badge bg-success">{{ skill }}</span>
+                    {% endfor %}
+                </p>
+                <p><strong>Skills to Improve:</strong>
+                    {% for skill in job.missing_skills %}
+                        <span class="badge bg-danger">{{ skill }}</span>
+                    {% endfor %}
+                    {% if not job.missing_skills %}
+                        <span class="text-success">None! You match all required skills.</span>
+                    {% endif %}
+                </p>
+                <p><strong>Interview Readiness Score:</strong>
+                    <span class="fw-bold">{{ job.readiness_score }}%</span>
+                </p>
+                <p><strong>Personalized Career Roadmap:</strong></p>
+                <ul>
+                    {% for step in job.roadmap %}
+                        <li>{{ step }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}
